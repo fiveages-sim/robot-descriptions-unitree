@@ -43,10 +43,10 @@
 		</link>
 
 		<!-- Slamtec support casters; origins = swivel axis at z=-0.02235. -->
-		<xacro:SlamtecCaster prefix="fl" parent="AGV_link" xyz="0.166550 0.172542 -0.02235" movable="${chassis_movable}"/>
-		<xacro:SlamtecCaster prefix="fr" parent="AGV_link" xyz="0.167213 -0.169457 -0.02235" movable="${chassis_movable}"/>
-		<xacro:SlamtecCaster prefix="rl" parent="AGV_link" xyz="-0.167449 0.171865 -0.02235" movable="${chassis_movable}"/>
-		<xacro:SlamtecCaster prefix="rr" parent="AGV_link" xyz="-0.166756 -0.170134 -0.02235" movable="${chassis_movable}"/>
+		<xacro:SlamtecCaster prefix="fl" parent="AGV_link" xyz="0.166550 0.172542 -0.02235" movable="${chassis_movable}" inertial_set="g1d"/>
+		<xacro:SlamtecCaster prefix="fr" parent="AGV_link" xyz="0.167213 -0.169457 -0.02235" movable="${chassis_movable}" inertial_set="g1d"/>
+		<xacro:SlamtecCaster prefix="rl" parent="AGV_link" xyz="-0.167449 0.171865 -0.02235" movable="${chassis_movable}" inertial_set="g1d"/>
+		<xacro:SlamtecCaster prefix="rr" parent="AGV_link" xyz="-0.166756 -0.170134 -0.02235" movable="${chassis_movable}" inertial_set="g1d"/>
 
 		<link name="chassis_lidar">
 			<xacro:unless value="${isaac}">

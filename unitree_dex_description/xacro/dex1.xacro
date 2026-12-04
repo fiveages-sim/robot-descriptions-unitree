@@ -9,18 +9,29 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 	<xacro:property name="PI" value="3.1415926535897931"/>
 	<!-- camera:=true adds camera.glb (identity on base) + optical frame from sensor PCA. -->
-	<xacro:macro name="UnitreeDex1" params="name eef_fixed:=false camera:=false">
+	<xacro:macro name="UnitreeDex1" params="name eef_fixed:=false camera:=false inertial_set:=default">
 		<xacro:property name="prefix" value="${name}_"/>
 		<xacro:property name="eef_is_fixed" value="${str(eef_fixed).lower() in ['1', 'true', 'yes', 'on']}"/>
 		<xacro:property name="finger_joint_type" value="${'fixed' if eef_is_fixed else 'prismatic'}"/>
 		<xacro:property name="enable_camera" value="${str(camera).lower() in ['1', 'true', 'yes', 'on']}"/>
+		<!-- inertial_set: default = legacy Dex1 figures; dex1_1 = unitree_ros g1_d_with_dex1_1.urdf -->
+		<xacro:property name="dex1_inertial_g1d1" value="${str(inertial_set).lower() in ['dex1_1', 'g1d_1', 'g1d-1', 'official']}"/>
 
 		<link name="${prefix}dex1_base_link">
-			<inertial>
-				<origin xyz="0.043853 -0.0001306 1.4003E-05" />
-				<mass value="0.19138"/>
-				<inertia ixx="7.4842E-05" ixy="1.6252E-07" ixz="-8.0516E-09" iyy="5.861E-05" iyz="-3.5931E-08" izz="3.9364E-05"/>
-			</inertial>
+			<xacro:if value="${dex1_inertial_g1d1}">
+				<inertial>
+					<origin xyz="0.038124 -5.1021e-05 7.257e-05"/>
+					<mass value="0.3649"/>
+					<inertia ixx="0.00013059" ixy="6.8208e-08" ixz="-8.5905e-08" iyy="9.1848e-05" iyz="-5.2808e-07" izz="7.1401e-05"/>
+				</inertial>
+			</xacro:if>
+			<xacro:unless value="${dex1_inertial_g1d1}">
+				<inertial>
+					<origin xyz="0.043853 -0.0001306 1.4003e-05"/>
+					<mass value="0.19138"/>
+					<inertia ixx="7.4842e-05" ixy="1.6252e-07" ixz="-8.0516e-09" iyy="5.861e-05" iyz="-3.5931e-08" izz="3.9364e-05"/>
+				</inertial>
+			</xacro:unless>
 			<visual>
 				<geometry>
 					<mesh filename="file://$(find unitree_dex_description)/meshes/dex1/base.glb"/>
@@ -34,11 +45,20 @@
 		</link>
 
 		<link name="${prefix}dex1_finger_link_1">
-			<inertial>
-				<origin xyz="0.073453 -0.011173 0.0086355" />
-				<mass value="0.086783"/>
-				<inertia ixx="2.5583E-05" ixy="5.1557E-07" ixz="-6.3178E-07" iyy="1.4549E-05" iyz="7.8542E-08" izz="3.6013E-05"/>
-			</inertial>
+			<xacro:if value="${dex1_inertial_g1d1}">
+				<inertial>
+					<origin xyz="0.073381 -0.011357 0.008708"/>
+					<mass value="0.092189"/>
+					<inertia ixx="2.5828e-05" ixy="5.9643e-07" ixz="7.4348e-07" iyy="1.5329e-05" iyz="7.9102e-08" izz="3.671e-05"/>
+				</inertial>
+			</xacro:if>
+			<xacro:unless value="${dex1_inertial_g1d1}">
+				<inertial>
+					<origin xyz="0.073453 -0.011173 0.0086355"/>
+					<mass value="0.086783"/>
+					<inertia ixx="2.5583e-05" ixy="5.1557e-07" ixz="-6.3178e-07" iyy="1.4549e-05" iyz="7.8542e-08" izz="3.6013e-05"/>
+				</inertial>
+			</xacro:unless>
 			<visual>
 				<geometry>
 					<mesh filename="file://$(find unitree_dex_description)/meshes/dex1/finger.glb"/>
@@ -60,11 +80,20 @@
 		</joint>
 
 		<link name="${prefix}dex1_finger_link_2">
-			<inertial>
-				<origin xyz="0.073453 0.011173 -0.0086355" />
-				<mass value="0.086783"/>
-				<inertia ixx="2.5583E-05" ixy="-5.1557E-07" ixz="6.3178E-07" iyy="1.4549E-05" iyz="7.8542E-08" izz="3.6013E-05"/>
-			</inertial>
+			<xacro:if value="${dex1_inertial_g1d1}">
+				<inertial>
+					<origin xyz="0.073381 0.011357 -0.008708"/>
+					<mass value="0.092189"/>
+					<inertia ixx="2.5828e-05" ixy="-5.9643e-07" ixz="-7.4348e-07" iyy="1.5329e-05" iyz="7.9102e-08" izz="3.671e-05"/>
+				</inertial>
+			</xacro:if>
+			<xacro:unless value="${dex1_inertial_g1d1}">
+				<inertial>
+					<origin xyz="0.073453 0.011173 -0.0086355"/>
+					<mass value="0.086783"/>
+					<inertia ixx="2.5583e-05" ixy="-5.1557e-07" ixz="6.3178e-07" iyy="1.4549e-05" iyz="7.8542e-08" izz="3.6013e-05"/>
+				</inertial>
+			</xacro:unless>
 			<visual>
 				<origin rpy="${PI} 0 0"/>
 				<geometry>
@@ -101,6 +130,13 @@
 		<!-- camera.glb shares base origin; optical TF from sensor-material plane (Z out, Y down). -->
 		<xacro:if value="${enable_camera}">
 			<link name="${prefix}dex1_camera_link">
+				<xacro:if value="${dex1_inertial_g1d1}">
+					<inertial>
+						<origin xyz="0.0520099590281 5.82588177961e-05 0.04964953875"/>
+						<mass value="0.021494"/>
+						<inertia ixx="5.58305473802e-06" ixy="2.99526823093e-08" ixz="-1.1167373908e-06" iyy="4.18229983984e-06" iyz="7.88259073501e-09" izz="3.95514542214e-06"/>
+					</inertial>
+				</xacro:if>
 				<visual>
 					<geometry>
 						<mesh filename="file://$(find unitree_dex_description)/meshes/dex1/camera.glb"/>

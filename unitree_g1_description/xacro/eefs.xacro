@@ -36,7 +36,7 @@
 		</link>
 	</xacro:macro>
 
-	<xacro:macro name="UnitreeG1EefSide" params="side direction ee eef_fixed camera">
+	<xacro:macro name="UnitreeG1EefSide" params="side direction ee eef_fixed camera dex1_inertial:=default">
 		<xacro:if value="${ee == 'none' or ee == ''}">
 			<!-- bare flange: ${side}_tcp from the arm -->
 		</xacro:if>
@@ -69,7 +69,7 @@
 		</xacro:if>
 
 		<xacro:if value="${ee == 'dex1'}">
-			<xacro:UnitreeDex1 name="${side}" eef_fixed="${eef_fixed}" camera="${camera}"/>
+			<xacro:UnitreeDex1 name="${side}" eef_fixed="${eef_fixed}" camera="${camera}" inertial_set="${dex1_inertial}"/>
 			<joint name="${side}_base_joint" type="fixed">
 				<origin xyz="0 0 0"/>
 				<parent link="${side}_tcp"/>
@@ -78,7 +78,7 @@
 		</xacro:if>
 	</xacro:macro>
 
-	<xacro:macro name="UnitreeG1Eefs" params="type:=rubber_hand left_type:='' right_type:='' eef_fixed:=false camera:=false">
+	<xacro:macro name="UnitreeG1Eefs" params="type:=rubber_hand left_type:='' right_type:='' eef_fixed:=false camera:=false dex1_inertial:=default">
 		<xacro:property name="ee_left" value="${left_type if left_type != '' else type}"/>
 		<xacro:property name="ee_right" value="${right_type if right_type != '' else type}"/>
 
@@ -86,8 +86,8 @@
 			<xacro:include filename="$(find brainco_description)/xacro/revo2.xacro"/>
 		</xacro:if>
 
-		<xacro:UnitreeG1EefSide side="left" direction="1" ee="${ee_left}" eef_fixed="${eef_fixed}" camera="${camera}"/>
-		<xacro:UnitreeG1EefSide side="right" direction="-1" ee="${ee_right}" eef_fixed="${eef_fixed}" camera="${camera}"/>
+		<xacro:UnitreeG1EefSide side="left" direction="1" ee="${ee_left}" eef_fixed="${eef_fixed}" camera="${camera}" dex1_inertial="${dex1_inertial}"/>
+		<xacro:UnitreeG1EefSide side="right" direction="-1" ee="${ee_right}" eef_fixed="${eef_fixed}" camera="${camera}" dex1_inertial="${dex1_inertial}"/>
 	</xacro:macro>
 
 </robot>

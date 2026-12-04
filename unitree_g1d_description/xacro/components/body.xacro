@@ -9,7 +9,8 @@
 	G1 torso_link is 9.8 mm lower relative to the visual mesh, so subtract that.
 	-->
 	<xacro:macro name="UnitreeG1DBody">
-		<xacro:UnitreeG1Torso/>
+		<!-- key selects official G1-D torso inertial preset (g1 = legacy G1) -->
+		<xacro:UnitreeG1Torso inertial_set="g1d"/>
 
 		<joint name="waist_yaw_joint" type="revolute">
 			<origin xyz="-0.0023536 -0.000048782 ${0.104008566 - 0.0098}" rpy="0 0 0"/>

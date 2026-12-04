@@ -2,8 +2,8 @@
 # Body: LZ_mt_Joint + LZ_it_Joint (lift) + waist_pitch_joint (pitch) + waist_yaw_joint (yaw)
 # Head: fixed (no controller)
 # Arms: 7-DoF × 2
-# EE: type:=dex1 → adaptive_gripper on left/right_gripper_joint
-#     type:=dex3 → basic_joint on left/right_hand_* (default)
+# EE: type:=dex1 → adaptive_gripper on left/right_gripper_joint (default)
+#     type:=dex3 → basic_joint on left/right_hand_*
 # Split: ocs2_arm_controller (arms, task.info) + body
 # Full body: ocs2_wbc_controller, info = mobile_base_tcp (virtual diff SE(2) + 18)
 # Switch to fixed_base_tcp via robot.local.yaml control.patch.
@@ -12,7 +12,7 @@
 
 controller_manager:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -44,7 +44,7 @@ controller_manager:
 # chassis_joints_movable:=true
 diff_drive_controller:
   ros__parameters:
-    update_rate: 50  # Hz
+    update_rate: 50  # Hz（底盘里程计发布率，保持原值）
     left_wheel_names: ["Left_Wheel_Joint"]
     right_wheel_names: ["Right_Wheel_Joint"]
     wheel_separation: 0.4062
@@ -58,8 +58,8 @@ diff_drive_controller:
 # full_body.launch.py — virtual diff chassis + lift + pitch + torso yaw + dual 7-DoF
 ocs2_wbc_controller:
   ros__parameters:
-    update_rate: 100  # Hz
-    mpc_frequency: 50
+    update_rate: 500  # Hz
+    mpc_frequency: 100
     info_file_name: mobile_base_tcp
     robot_name: unitree_g1d
     # Chassis default aligned with Zerith H1 mobile_base_tcp.
@@ -132,8 +132,8 @@ ocs2_wbc_controller:
 # split_body / demo — dual 7-DoF arms only
 ocs2_arm_controller:
   ros__parameters:
-    update_rate: 100  # Hz
-    mpc_frequency: 50
+    update_rate: 500  # Hz
+    mpc_frequency: 100
     info_file_name: task
     joints:
       - left_shoulder_pitch_joint
@@ -178,7 +178,7 @@ ocs2_arm_controller:
 
 body_joint_controller:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
     joints:
       - LZ_mt_Joint
       - LZ_it_Joint
@@ -226,10 +226,10 @@ right_gripper_controller:
     force_feedback_ratio: 0.0
     force_threshold: 1.0
 
-# type:=dex3 (default)
+# type:=dex3 (type:=dex1 is the default)
 left_hand_controller:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
     joints:
       - left_hand_thumb_0_joint
       - left_hand_thumb_1_joint
@@ -251,7 +251,7 @@ left_hand_controller:
 
 right_hand_controller:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
     joints:
       - right_hand_thumb_0_joint
       - right_hand_thumb_1_joint

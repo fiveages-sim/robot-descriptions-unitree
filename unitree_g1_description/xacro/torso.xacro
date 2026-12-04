@@ -6,14 +6,30 @@
 	G1 torso + logo + torso-mounted sensors.
 	Caller must create the parent joint into torso_link (waist_pitch on G1,
 	torso_yaw on G1-D).
+
+	inertial_set presets (torso hardware/frame differs between robots):
+	  g1  (default) – Unitree G1 torso: 6.78 kg
+	  g1d           – G1-D, unitree_ros g1_d_with_dex1_1.urdf: 8.562 kg;
+	                  COM z +9.8 mm into the G1 torso frame (frame offset,
+	                  see unitree_g1d_description/xacro/components/body.xacro)
 	-->
-	<xacro:macro name="UnitreeG1Torso">
+	<xacro:macro name="UnitreeG1Torso" params="inertial_set:=g1">
+		<xacro:property name="torso_inertial_g1d" value="${str(inertial_set).lower() in ['g1d', 'g1_d', 'g1d_1']}"/>
 		<link name="torso_link">
-			<inertial>
-				<origin xyz="0.000931 0.000346 0.15082"/>
-				<mass value="6.78"/>
-				<inertia ixx="0.05905" ixy="3.3302E-05" ixz="-0.0017715" iyy="0.047014" iyz="-2.2399E-05" izz="0.025652"/>
-			</inertial>
+			<xacro:if value="${torso_inertial_g1d}">
+				<inertial>
+					<origin xyz="0.002601 0.000257 0.163519"/>
+					<mass value="8.562"/>
+					<inertia ixx="0.065674966" ixy="-8.597E-05" ixz="-0.001737252" iyy="0.053535188" iyz="8.6899E-05" izz="0.030808125"/>
+				</inertial>
+			</xacro:if>
+			<xacro:unless value="${torso_inertial_g1d}">
+				<inertial>
+					<origin xyz="0.000931 0.000346 0.15082"/>
+					<mass value="6.78"/>
+					<inertia ixx="0.05905" ixy="3.3302E-05" ixz="-0.0017715" iyy="0.047014" iyz="-2.2399E-05" izz="0.025652"/>
+				</inertial>
+			</xacro:unless>
 			<visual>
 				<geometry>
 					<mesh filename="file://$(find unitree_g1_description)/meshes/body/torso.glb"/>
@@ -59,13 +75,29 @@
 		</joint>
 
 		<!-- D435: ROS optical (+Z forward, +X right, +Y down). Mount pitch 0.8308
-		     was previously X-forward/Z-up; compose with (-PI/2, 0, -PI/2). -->
-		<link name="d435_link"/>
+		     was previously X-forward/Z-up; compose with (-PI/2, 0, -PI/2).
+		     d435_link = D435 camera_link / mesh origin (front plate midpoint
+		     between the two IR axes); head_camera_optical_frame = RGB color
+		     lens optical origin, 15 mm toward -X in the camera_link frame. -->
+		<link name="d435_link">
+			<visual>
+				<geometry>
+					<mesh filename="file://$(find sensor_models)/meshes/realsense/d435.glb"/>
+				</geometry>
+			</visual>
+		</link>
 		<joint name="d435_joint" type="fixed">
-			<origin xyz="0.0576235 0.01753 0.42987"
+			<origin xyz="0.0576235 0.0 0.42987"
 							rpy="${-PI/2 - 0.8307767239493009} 0 ${-PI/2}"/>
 			<parent link="torso_link"/>
 			<child link="d435_link"/>
+		</joint>
+
+		<link name="head_camera_optical_frame"/>
+		<joint name="head_camera_optical_joint" type="fixed">
+			<origin xyz="-0.01753 0 0" />
+			<parent link="d435_link"/>
+			<child link="head_camera_optical_frame"/>
 		</joint>
 
 		<link name="mid360_link"/>
